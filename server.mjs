@@ -6,8 +6,8 @@
  * OpenAI Chat Completions 兼容接口，供 Cherry Studio / ChatBox / Claude Code 等客户端使用。
  *
  * 用法：
- *   SAGE_SESSION=9cbee...  node server.mjs
- * 可选：SAGE_USERNAME / SAGE_PASSWORD（Cookie 过期自动重新登录）、PROXY_API_KEY（保护本代理）、PORT
+ *   SAGE_SESSION=你的qmx_session值 node server.mjs
+ * 可选：SAGE_USERNAME / SAGE_PASSWORD（Cookie 过期自动登录）、PROXY_API_KEY（鉴权）、HOST / PORT（监听）
  */
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
@@ -19,6 +19,7 @@ const USERNAME = process.env.SAGE_USERNAME || '';
 const PASSWORD = process.env.SAGE_PASSWORD || '';
 const PROXY_KEY = process.env.PROXY_API_KEY || '';
 const PORT = Number(process.env.PORT || 8787);
+const HOST = process.env.HOST || '127.0.0.1'; // 对外开放设为 0.0.0.0 时，务必同时设置 PROXY_API_KEY
 const JOB_TIMEOUT_MS = Number(process.env.JOB_TIMEOUT_MS || 300_000);
 const POLL_MS = 1500;
 const MODEL_ALIAS = process.env.MODEL_ALIAS || 'sage';
@@ -393,8 +394,8 @@ const server = http.createServer((req, res) => {
 
 ensureSession()
   .then(() => {
-    server.listen(PORT, '127.0.0.1', () =>
-      log(`Sage 反代已启动: http://127.0.0.1:${PORT}/v1  (模型名: ${MODEL_ALIAS})`)
+    server.listen(PORT, HOST, () =>
+      log(`Sage 反代已启动: http://${HOST}:${PORT}/v1  (模型名: ${MODEL_ALIAS})`)
     );
   })
   .catch((e) => {
